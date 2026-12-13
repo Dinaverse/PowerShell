@@ -1,0 +1,79 @@
+name: Build and test PowerShell module
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: powershell-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (PowerShell 7.6 / .NET 10)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Verify toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion -lt [version]'7.6.0') {
+            throw "PowerShell 7.6+ is required; found $($PSVersionTable.PSVersion)."
+          }
+          dotnet --version
+          $PSVersionTable.PSVersion.ToString()
+
+      - name: Restore locked NuGet dependencies
+        run: dotnet restore Modules/CoursPowerShellPredictor/CoursPowerShellPredictor.csproj --locked-mode
+
+      - name: Build module
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = 'Modules/CoursPowerShellPredictor/CoursPowerShellPredictor.csproj'
+          $moduleDirectory = 'Modules/CoursPowerShellPredictor'
+          dotnet build $project --configuration Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
+          $builtDll = Join-Path $moduleDirectory 'bin/Release/net10.0/CoursPowerShellPredictor.dll'
+          if (-not (Test-Path $builtDll)) { throw 'The compiled module DLL was not produced.' }
+          Copy-Item $builtDll (Join-Path $moduleDirectory 'CoursPowerShellPredictor.dll') -Force
+
+      - name: Validate module manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Test-ModuleManifest './Modules/CoursPowerShellPredictor/CoursPowerShellPredictor.psd1'
+          if ($manifest.Version -ne [version]'1.0.0') {
+            throw "Unexpected module version: $($manifest.Version)"
+          }
+          Write-Host "Manifest OK: $($manifest.Name) $($manifest.Version)"
+
+      - name: Test module import
+        shell: pwsh
+        run: ./Tests/Test-ModuleImport.ps1
+
+      - name: Test predictor suggestions
+        shell: pwsh
+        run: ./Tests/Verify-InstalledPredictor.ps1
+
+      - name: Test course examples
+        shell: pwsh
+        run: ./Tests/Test-CoursePredictor.ps1
+
+      - name: Test keyword coverage
+        shell: pwsh
+        run: ./Tests/Test-CoursePredictor-KeywordCoverage.ps1

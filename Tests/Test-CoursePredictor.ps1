@@ -1,5 +1,5 @@
 Import-Module (Join-Path $PSScriptRoot '..\Modules\CoursPowerShellPredictor\CoursPowerShellPredictor.psd1') -ErrorAction Stop
-$predictor = [Dina.PowerShell.CoursePredictor.CoursePredictor]::new()
+$predictor = (New-Object -TypeName 'Dina.PowerShell.CoursePredictor.CoursePredictor')
 $client = [System.Management.Automation.Subsystem.Prediction.PredictionClient]::new('Test', [System.Management.Automation.Subsystem.Prediction.PredictionClientKind]::Terminal)
 $prefixes = @(
     'Get-Help', 'Get-Process', 'Where-Object', 'Sort-Object', 'Format-Table', '$tableau',

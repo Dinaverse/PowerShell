@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $module = Join-Path $PSScriptRoot '..\Modules\CoursPowerShellPredictor\CoursPowerShellPredictor.psd1'
 Import-Module $module -Force -ErrorAction Stop
-$predictor = [Dina.PowerShell.CoursePredictor.CoursePredictor]::new()
+$predictor = (New-Object -TypeName 'Dina.PowerShell.CoursePredictor.CoursePredictor')
 $client = [System.Management.Automation.Subsystem.Prediction.PredictionClient]::new('InstalledCheck', [System.Management.Automation.Subsystem.Prediction.PredictionClientKind]::Terminal)
 $prefixes = @('reper','deplacer','ecrire','Get-Ch','Move-I')
 foreach ($prefix in $prefixes) {
