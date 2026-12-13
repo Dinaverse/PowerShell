@@ -1,0 +1,151 @@
+name: PowerShell compatibility and static analysis
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: powershell-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-compatibility:
+    name: Syntax validation (Windows PowerShell 5.1 and PowerShell 7)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Report Windows PowerShell runtime
+        shell: powershell
+        run: |
+          $PSVersionTable | Out-String | Write-Host
+
+      - name: Parse tracked PowerShell files with Windows PowerShell 5.1 (no execution)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = @(git ls-files -- "*.ps1" "*.psm1" "*.psd1")
+          if ($files.Count -eq 0) { throw "No tracked PowerShell files were found." }
+          $failed = $false
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $failed = $true
+              foreach ($parseError in $parseErrors) {
+                Write-Error ("{0}:{1}: {2}" -f $file, $parseError.Extent.StartLineNumber, $parseError.Message) -ErrorAction Continue
+              }
+            } else {
+              Write-Host "PASS $file"
+            }
+          }
+          if ($failed) { throw "Windows PowerShell 5.1 parser validation failed." }
+          Write-Host "Parsed $($files.Count) tracked PowerShell files; none were executed."
+
+      - name: Report PowerShell 7 runtime
+        shell: pwsh
+        run: |
+          $PSVersionTable | Out-String | Write-Host
+
+      - name: Parse tracked PowerShell files with PowerShell 7 (no execution)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = @(git ls-files -- "*.ps1" "*.psm1" "*.psd1")
+          if ($files.Count -eq 0) { throw "No tracked PowerShell files were found." }
+          $failed = $false
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $failed = $true
+              foreach ($parseError in $parseErrors) {
+                Write-Error ("{0}:{1}: {2}" -f $file, $parseError.Extent.StartLineNumber, $parseError.Message) -ErrorAction Continue
+              }
+            } else {
+              Write-Host "PASS $file"
+            }
+          }
+          if ($failed) { throw "PowerShell 7 parser validation failed." }
+          Write-Host "Parsed $($files.Count) tracked PowerShell files; none were executed."
+
+  module-manifest:
+    name: Module manifest metadata (PowerShell 7.6+)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate module manifest metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ($PSVersionTable.PSVersion -lt [version]"7.6.0") {
+            throw "PowerShell 7.6+ is required; found $($PSVersionTable.PSVersion)."
+          }
+          $manifestPath = "./Modules/CoursPowerShellPredictor/CoursPowerShellPredictor.psd1"
+          $manifest = Import-PowerShellDataFile -Path $manifestPath
+          if ([version]$manifest.ModuleVersion -ne [version]"1.0.0") {
+            throw "Unexpected module version: $($manifest.ModuleVersion)"
+          }
+          if ([version]$manifest.PowerShellVersion -gt $PSVersionTable.PSVersion) {
+            throw "Manifest requires PowerShell $($manifest.PowerShellVersion), current runtime is $($PSVersionTable.PSVersion)."
+          }
+          if ($manifest.RootModule -ne "CoursPowerShellPredictor.dll") {
+            throw "Unexpected RootModule: $($manifest.RootModule)"
+          }
+          Write-Host "Manifest metadata OK: $($manifest.ModuleVersion), requires PowerShell $($manifest.PowerShellVersion)."
+          Write-Host "Full Test-ModuleManifest validation is performed by the existing build workflow after the DLL is built."
+
+  script-analysis:
+    name: PSScriptAnalyzer report
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run PSScriptAnalyzer (report only)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $reportPath = Join-Path $env:RUNNER_TEMP "PSScriptAnalyzer-results.txt"
+          try {
+            if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+              Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -AllowClobber -Repository PSGallery
+            }
+            Import-Module PSScriptAnalyzer -ErrorAction Stop
+            $files = @(git ls-files -- "*.ps1" "*.psm1" "*.psd1")
+            $results = @()
+            foreach ($file in $files) {
+              $results += Invoke-ScriptAnalyzer -Path $file -Severity Warning,Error -ErrorAction Continue
+            }
+            if ($results.Count -eq 0) {
+              "No PSScriptAnalyzer warnings or errors." | Set-Content -Path $reportPath
+            } else {
+              $results | Format-Table -AutoSize | Out-String -Width 240 | Set-Content -Path $reportPath
+              Write-Host "PSScriptAnalyzer reported $($results.Count) finding(s). See the uploaded report."
+            }
+          } catch {
+            "PSScriptAnalyzer could not complete: $($_.Exception.Message)" | Set-Content -Path $reportPath
+            Write-Warning "Static analysis report could not be generated; this informational job will not gate CI."
+          }
+
+      - name: Upload analyzer report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: psscriptanalyzer-report
+          path: ${{ runner.temp }}/PSScriptAnalyzer-results.txt
+          if-no-files-found: warn
+          retention-days: 14
