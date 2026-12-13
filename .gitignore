@@ -1,0 +1,25 @@
+# PowerShell / .NET build output
+**/bin/
+**/obj/
+artifacts/
+*.dll
+*.pdb
+*.deps.json
+*.runtimeconfig.json
+
+# Local editor and user files
+.vs/
+.vscode/
+*.user
+*.suo
+*.bak
+*.bak-*
+*.log
+*.tmp
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*secret*
+*credential*
