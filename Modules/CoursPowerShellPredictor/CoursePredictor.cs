@@ -15,7 +15,7 @@ public sealed class CoursePredictor : ICommandPredictor
     private static readonly Guid PredictorId = new("d6c7b7e2-2f0c-4f79-a3c2-5c6e5c19a721");
 
     // Exemples issus des notions et travaux du cours.
-    // Les commandes sont proposÃƒÂ©es, jamais exÃƒÂ©cutÃƒÂ©es automatiquement.
+    // Suggestions are text only; they are never executed automatically.
     private static readonly string[] Examples =
     {
         "Get-Command",

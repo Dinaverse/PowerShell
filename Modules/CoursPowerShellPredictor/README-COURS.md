@@ -158,30 +158,30 @@ Get-ChildItem -Path 'C:\Windows' -Recurse -File
 Note : la lecture du journal Security peut necessiter des droits eleves. Les commandes de recherche recursive peuvent prendre du temps.
 
 
-## 10. Laboratoire 6 - Fichiers, dossiers et volumes (11 novembre 2026)
+## 10. Laboratoire 6 - Fichiers, dossiers et volumes
 
-Les commandes suivent les 19 tÃ¢ches du document fourni. Elles utilisent C:\Scripts comme racine demandÃ©e.
+Les commandes suivantes reprennent les 19 taches du laboratoire. La racine de travail est C:\Scripts.
 
 ### 10.1 Fichiers et dossiers
 
-**1. CrÃ©er C:\Scripts :**
+**1. Creer C:\Scripts :**
 
     New-Item -Path 'C:\Scripts' -ItemType Directory
 
-**2. CrÃ©er les deux rÃ©pertoires et les deux fichiers dans Scripts :**
+**2. Creer deux repertoires et deux fichiers :**
 
     New-Item -Path 'C:\Scripts\Cours1','C:\Scripts\Cours2' -ItemType Directory
     New-Item -Path 'C:\Scripts\Cours3.txt','C:\Scripts\fichier1.txt' -ItemType File
 
-**3. CrÃ©er les sous-rÃ©pertoires dans Cours1 :**
+**3. Creer les sous-repertoires dans Cours1 :**
 
-    New-Item -Path 'C:\Scripts\Cours1\DÃ©monstrations','C:\Scripts\Cours1\NotesDeCours' -ItemType Directory
+    New-Item -Path 'C:\Scripts\Cours1\Demonstrations','C:\Scripts\Cours1\NotesDeCours' -ItemType Directory
 
-**4. CrÃ©er DÃ©monstration1.ps1 :**
+**4. Creer Demonstration1.ps1 :**
 
-    New-Item -Path 'C:\Scripts\Cours1\DÃ©monstrations\DÃ©monstration1.ps1' -ItemType File
+    New-Item -Path 'C:\Scripts\Cours1\Demonstrations\Demonstration1.ps1' -ItemType File
 
-**5. CrÃ©er cours1.txt :**
+**5. Creer cours1.txt :**
 
     New-Item -Path 'C:\Scripts\Cours1\NotesDeCours\cours1.txt' -ItemType File
 
@@ -193,21 +193,19 @@ Les commandes suivent les 19 tÃ¢ches du document fourni. Elles utilisent C:\Sc
 
     Copy-Item -Path 'C:\Scripts\Cours1\NotesDeCours\cours1.txt' -Destination 'C:\Scripts'
 
-**8. Renommer le fichier original en Introduction.txt :**
+**8. Renommer la copie en Introduction.txt :**
 
     Rename-Item -Path 'C:\Scripts\cours1.txt' -NewName 'Introduction.txt'
-
-La copie crÃ©Ã©e Ã  la tÃ¢che 7 dans Scripts est celle qui est renommÃ©e ici. Le fichier original reste dans NotesDeCours.
 
 **9. Afficher uniquement les noms de tous les fichiers sous forme de liste :**
 
     Get-ChildItem -Path 'C:\Scripts' -File -Recurse | Select-Object Name | Format-List
 
-**10. Afficher le rÃ©pertoire actif :**
+**10. Afficher le repertoire actif :**
 
     Get-Location
 
-**11. Se positionner Ã  la racine de C :**
+**11. Se positionner a la racine de C :**
 
     Set-Location -Path 'C:\'
 
@@ -215,7 +213,7 @@ La copie crÃ©Ã©e Ã  la tÃ¢che 7 dans Scripts est celle qui est renommÃ�
 
     Remove-Item -Path 'C:\Scripts\Introduction.txt'
 
-Attention : Remove-Item supprime le fichier. VÃ©rifier le chemin avant d'exÃ©cuter la commande.
+Attention : Remove-Item supprime le fichier. Verifier le chemin avant d'executer la commande.
 
 ### 10.2 Volumes
 
@@ -223,17 +221,17 @@ Attention : Remove-Item supprime le fichier. VÃ©rifier le chemin avant d'exÃ�
 
     $volume = Get-Volume -DriveLetter C
 
-**14. Afficher les propriÃ©tÃ©s et mÃ©thodes :**
+**14. Afficher les proprietes et methodes :**
 
     $volume | Get-Member
 
-**15. Afficher le libellÃ© du volume :**
+**15. Afficher le libelle du volume :**
 
     $volume.FileSystemLabel
 
-L'Ã©noncÃ© dit Â« description Â» sans nommer une propriÃ©tÃ©. FileSystemLabel affiche le nom/label du systÃ¨me de fichiers; Get-Member permet de vÃ©rifier les propriÃ©tÃ©s disponibles.
+Get-Member permet de verifier les proprietes disponibles.
 
-**16. Taille utilisÃ©e en Go :**
+**16. Taille utilisee en Go :**
 
     [math]::Round(($volume.Size - $volume.SizeRemaining) / 1GB, 2)
 
@@ -245,42 +243,32 @@ L'Ã©noncÃ© dit Â« description Â» sans nommer une propriÃ©tÃ©. FileSy
 
     [math]::Round(($volume.SizeRemaining / $volume.Size) * 100, 2)
 
-**19. Pourcentage d'espace utilisÃ© :**
+**19. Pourcentage d'espace utilise :**
 
     [math]::Round((($volume.Size - $volume.SizeRemaining) / $volume.Size) * 100, 2)
 
-Les calculs supposent que $volume.Size est supÃ©rieur Ã  zÃ©ro. 1GB est l'unitÃ© PowerShell utilisÃ©e pour convertir les octets en gibioctets.
+Les calculs supposent que $volume.Size est superieur a zero. 1GB est l'unite PowerShell utilisee pour convertir les octets en gibioctets.
 
-## Utilisation du predicteur
+## 11. Recherche par mots-cles
 
-Dans une session PowerShell 7 interactive, commence a taper un prefixe comme `Get-Process`, `Where-Object`, `Format-Table` ou `$tableau`. Les propositions du cours apparaissent si la fonctionnalite de prediction est prise en charge par le terminal. Appuie sur la fleche droite pour accepter une suggestion en ligne; dans ListView, utilise les fleches pour choisir.
+Le predicteur accepte des prefixes francais et des variantes sans accents. Exemples : repertoire, creer, lister, afficher, chercher, copier, deplacer, renommer, supprimer, taille, libre, utilise, boucle, condition, ecrire, lire, aide, variable, tableau et volume.
 
+La recherche privilegie le debut des mots et des commandes pour eviter les correspondances au milieu d'un mot. Les propositions restent du texte : elles ne sont jamais executees automatiquement. Les exemples qui modifient des fichiers utilisent -WhatIf lorsque c'est pertinent.
 
+## 12. Etat technique du predicteur - 12 decembre 2026
 
+Le projet source est organise dans ce depot. La compilation cible PowerShell 7.6.9 et .NET 10. Le manifeste charge CoursPowerShellPredictor.dll, produit par le projet C#.
 
-## Recherche par mots-clÃ©s (amÃ©lioration du prÃ©dicteur)
+- Compatibilite : PowerShell 7.6 ou plus recent; le module n'est pas compatible avec Windows PowerShell 5.1.
+- Recherche : mots-cles francais, recherche sans tenir compte des accents et priorite aux prefixes.
+- Securite : les suggestions restent du texte et ne sont jamais executees automatiquement.
+- Tests : import du module reussi; couverture des mots-cles 40/40; verification ciblee 5/5.
+- Dependances : System.Net.Http.WinHttpHandler 10.0.16 est verrouille dans le projet pour eviter la version vulnerable anterieure.
+- Limite : l'affichage visuel des suggestions dans un terminal interactif doit encore etre confirme apres installation.
 
-Le prÃ©dicteur accepte maintenant des prÃ©fixes franÃ§ais et des variantes sans accents. Exemples : rÃ©pertoire, crÃ©er, lister, afficher, chercher, copier, dÃ©placer, renommer, supprimer, taille, libre, utilisÃ©, boucle, condition, Ã©crire, lire, aide, variable, tableau et volume.
-
-La recherche privilÃ©gie le dÃ©but des mots et des commandes pour Ã©viter les correspondances au milieu d'un mot. Les propositions restent du texte : elles ne sont jamais exÃ©cutÃ©es automatiquement. Les commandes destructrices ou qui modifient des fichiers sont proposÃ©es avec -WhatIf dans les exemples de dÃ©monstration lorsque c'est pertinent.
-
-
-## 11. Ã‰tat technique du prÃ©dicteur â€” 11 novembre 2026
-
-Le prÃ©dicteur a Ã©tÃ© amÃ©liorÃ© et validÃ© sur l'hÃ´te Windows DESKTOP-IGLRCFT avec PowerShell 7.6.9. Le manifeste CoursPowerShellPredictor.psd1 charge maintenant CoursPowerShellPredictor-v2.dll. L'ancien CoursPowerShellPredictor.dll est conservÃ© comme version prÃ©cÃ©dente.
-
-- CompatibilitÃ© : PowerShell 7.2 ou plus rÃ©cent; non compatible avec Windows PowerShell 5.1.
-- Recherche : mots-clÃ©s franÃ§ais, recherche sans tenir compte des accents, prioritÃ© aux prÃ©fixes et rejet des fragments situÃ©s au milieu d'un mot.
-- SÃ©curitÃ© : les suggestions restent du texte et ne sont jamais exÃ©cutÃ©es automatiquement; certains exemples de modification utilisent -WhatIf.
-- Tests : compilation Release (0 avertissement, 0 erreur), tests ciblÃ©s 12/12, couverture des mots-clÃ©s 40/40 et import du manifeste vÃ©rifiÃ© dans un nouveau processus PowerShell 7.
-- Limite : le test d'affichage interactif dans un nouvel onglet PowerShell 7 reste Ã  faire.
-
-Pour activer dans un nouvel onglet PowerShell 7.6.9 (pas dans PS 5.1) :
+Dans une nouvelle session PowerShell 7 :
 
     Import-Module CoursPowerShellPredictor -Force
     Get-Module CoursPowerShellPredictor | Select-Object Name, Path
 
-Le chemin affichÃ© doit se terminer par CoursPowerShellPredictor-v2.dll.
-
-DÃ©tails, preuves de test et procÃ©dure de retour arriÃ¨re : PREDICTOR-CHANGELOG-2026-11-11.md.
-Sauvegarde prÃ©-amÃ©lioration : Une sauvegarde locale a été conservée séparément du dépôt.
+Ne pas importer ce module dans Windows PowerShell 5.1.

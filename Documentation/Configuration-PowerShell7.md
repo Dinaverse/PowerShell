@@ -56,10 +56,10 @@ Les suggestions sont présentées dans le terminal interactif. L'utilisateur peu
 - lab5-control-panel
 
 ### Aide et navigation
-- Show-CourseTaskGuide : tableau des tâches et commandes associées.
+- Show-CourseTaskGuide : tableau des taches et commandes associees.
 - Show-FullCheatSheet : index des fonctions.
 - cours tout : affiche les notes complètes.
-- cours <mot-clé> : recherche une section ou un sujet.
+- cours <mot-cle> : recherche une section ou un sujet.
 
 ## Utilisation rapide
 
